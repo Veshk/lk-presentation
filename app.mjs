@@ -1,4 +1,4 @@
-import {screenTours} from './screens.mjs?v=20261130-full';
+import {screenTours} from './screens.mjs?v=20261130-spo8';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
@@ -8,7 +8,7 @@ function applyFrame(image, screen) {
  image.src='assets/screens/'+screen.file+'.jpg'; image.alt=screen.alt;
  image.width=screen.sourceWidth; image.height=screen.sourceHeight;
 }
-applyFrame($('.hero-image img'),screenTours.first[0]);
+applyFrame($('.hero-image img'),screenTours.group[0]);
 const dialog=$('#screen-dialog');
 function scrollToSource(viewport, image, screen, y, behavior='instant') {
  const top=y*image.clientWidth/screen.sourceWidth;
@@ -56,18 +56,10 @@ const flows={
  paid:{steps:[['Заказ на курс','Человек выбирает курс в записи на лендинге.'],['Проверка оплаты','Основание для оплаченного доступа — подтверждённый платёж.'],['Персональный доступ','Курс назначается нужному человеку, со своим сроком.'],['Курс в записи','В кабинете слушателя используется именно эта подпись.']],note:'Созданный заказ сам по себе не означает оплату. В админке такие курсы называются «Платные курсы», у слушателя — «Курсы в записи». Интеграцию заказа, оплаты и доступа проверяют перед запуском.'}
 };
 function renderAccess(value){choose('#access-choices','data-access',value);$('#access-flow').innerHTML=flows[value].steps.map(([title,text],i)=>`<div class="flow-step"><span>0${i+1}</span><h3>${title}</h3><p>${text}</p></div>`).join('');$('#access-note').textContent=flows[value].note;}
-const teamCopy={
- sales:[['Объяснить, куда человек попадёт','Показывайте «Моё обучение»: программы, бесплатные курсы и курсы в записи находятся в одном аккаунте.'],['Различать заявку, оплату и доступ','Уточняйте конкретный курс и состояние. Зарегистрироваться, оплатить и получить доступ — разные события.'],['В перспективе видеть продолжение пути','Какие бесплатные курсы связаны с последующими покупками и повторным обучением. Для этого нужен отдельный отчёт.']],
- admin:[['Проверить и открыть доступ','Разобрать заявки на группы, найти слушателя и его обучение, проверить общий срок и персональные продления.'],['Поддерживать страницу группы','Обновить расписание, записи и материалы. Общие блоки позволяют поддерживать одинаковое содержание в нескольких группах.'],['Обратиться к слушателю и услышать ответ','Личные уведомления в ЛК, объявления группы и обратная связь самостоятельных курсов помогают сопровождать обучение.']]
-};
-function renderTeam(value){choose('#team-choices','data-team',value);$('#team-copy').innerHTML='<ol class="team-list">'+teamCopy[value].map(([title,text],i)=>`<li><span>0${i+1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')+'</ol>';}
-const scenarioCopy={account:'Уточните email, с которым выдан доступ. Если человек вошёл под другим аккаунтом, нужного обучения там может не быть. Помогите войти в прежний профиль.',access:'Проверьте именно нужную группу или курс. Для закрытой группы заявка может ещё ожидать проверки; для платного курса отдельно проверяются оплата и открытие доступа.',date:'Сверьте срок конкретного обучения. Истёкший доступ не означает удаление аккаунта. Вопрос продления решается по правилам курса; другие доступы сохраняют свои сроки.'};
 $('#access-choices').addEventListener('click',e=>{const b=e.target.closest('[data-access]');if(b)renderAccess(b.dataset.access);});
-$('#team-choices').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b)renderTeam(b.dataset.team);});
-$('#scenario-choices').addEventListener('click',e=>{const b=e.target.closest('[data-scenario]');if(!b)return;choose('#scenario-choices','data-scenario',b.dataset.scenario);$('#scenario-result').textContent=scenarioCopy[b.dataset.scenario];});
-function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));renderAccess('program');renderTeam('sales');choose('#scenario-choices','data-scenario','');$('#scenario-result').textContent='Проверка начинается с аккаунта, конкретного курса и статуса доступа. Повторная регистрация не должна быть первым решением.';}
+function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));renderAccess('program');}
 $('#reset-demo').addEventListener('click',()=>{reset();$('#first').scrollIntoView({behavior:'smooth'});toast('Просмотр начат заново. Выберите экран или пояснение.');});
-renderAccess('program');renderTeam('sales');
+renderAccess('program');
 const scenes=$$('.scene');let current=0;let scheduled=false;
 function updateDeck(){
  const point=Math.min(innerHeight*.38,300);let best=0;

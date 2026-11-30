@@ -35,3 +35,10 @@
 @media(max-width:780px){.screen-image{height:440px}.hero-image{height:280px}}
 @media(max-width:560px){.screen-image{height:340px}.screen-canvas{min-width:640px}.hero-image{height:230px}.screen-context{font-size:11px}.screen-story h3{letter-spacing:-.025em}}
 @media print{.screen-image{height:auto;overflow:visible}.screen-canvas{min-width:0}}
+
+/* Обложка с лёгким наклоном настоящего экрана СПО-8. */
+.hero-real{transform:perspective(1500px) rotateY(-5deg) rotateZ(-1deg)}
+.hero-image{height:auto;aspect-ratio:1440/748}.hero-image img{width:100%;height:auto}
+@media(max-width:780px){.hero-real{transform:none}.hero-image{height:auto}}
+
+@media(max-width:560px){.site-header nav a[href="#first"]{display:none}}
