@@ -38,7 +38,7 @@
 
 /* Обложка с лёгким наклоном блока страницы группы. */
 .hero-real{transform:perspective(1500px) rotateY(-5deg) rotateZ(-1deg)}
-.hero-image{height:auto;aspect-ratio:1512/702}.hero-image img{width:100%;height:auto}
+.hero-image{height:auto;aspect-ratio:1440/810}.hero-image img{width:100%;height:auto}
 @media(max-width:780px){.hero-real{transform:none}.hero-image{height:auto}}
 
 @media(max-width:560px){.site-header nav a[href="#first"]{display:none}}
