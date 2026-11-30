@@ -1,4 +1,4 @@
-import {screenTours} from './screens.mjs?v=20261130-full-group';
+import {screenTours} from './screens.mjs?v=20261130-restored-group';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
