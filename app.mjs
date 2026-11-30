@@ -1,4 +1,4 @@
-import {screenTours} from './screens.mjs?v=20261130-details';
+import {screenTours} from './screens.mjs?v=20261130-simple';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
@@ -6,6 +6,9 @@ function toast(text) { $('#toast').textContent=text; $('#toast').hidden=false; c
 function applyFrame(image, screen) {
  image.src='assets/screens/'+screen.file+'.jpg'; image.alt=screen.alt;
  image.width=screen.sourceWidth; image.height=screen.sourceHeight;
+ const frame=image.parentElement;
+ frame.classList.toggle('screen-crop',Boolean(screen.cropHeight));
+ frame.style.aspectRatio=screen.cropHeight?`${screen.sourceWidth} / ${screen.cropHeight}`:'';
 }
 applyFrame($('.hero-image img'),screenTours.group[0]);
 const dialog=$('#screen-dialog');
@@ -18,7 +21,8 @@ function openScreen(screen, sourceY=screen.start) {
  $('#zoom-note').textContent=screen.caption;
  const image=$('#zoom-image'); applyFrame(image,screen);
  dialog.showModal(); document.body.classList.add('zoom-open');
- scrollToSource($('.zoom-scroll'),image,screen,sourceY);
+ scrollToSource($('.zoom-scroll'),image,screen,screen.cropHeight?0:sourceY);
+ $('.zoom-hint').textContent=screen.cropHeight?'Первый экран. Escape — закрыть.':'Снимок целиком: прокручивайте вниз и в стороны. Escape — закрыть.';
 }
 $('#zoom-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>document.body.classList.remove('zoom-open'));
@@ -33,24 +37,24 @@ function renderTour(key,index=0) {
  tabs.innerHTML=screens.map((item,i)=>`<button type="button" data-screen="${i}" aria-pressed="${i===index}">${item.tab}</button>`).join('');
  tabs.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{renderTour(key,Number(button.dataset.screen));get(`[data-screen="${button.dataset.screen}"]`).focus({preventScroll:true});}));
  const img=get('.screen-image img'), viewport=get('.screen-image');applyFrame(img,screen);
- scrollToSource(viewport,img,screen,screen.start);
+ if(!screen.cropHeight)scrollToSource(viewport,img,screen,screen.start);
  get('.screen-caption').textContent=screen.caption;
- get('.screen-context').textContent=screen.context;
- get('.screen-title-text').textContent=screen.title;
- get('.screen-description').textContent=screen.description;
+ if(get('.screen-context'))get('.screen-context').textContent=screen.context;
+ if(get('.screen-title-text'))get('.screen-title-text').textContent=screen.title;
+ if(get('.screen-description'))get('.screen-description').textContent=screen.description;
  get('.screen-pins').innerHTML=screen.points.map((p,i)=>`<button type="button" class="screen-pin" data-point="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="Пояснение ${i+1}: ${p.title}" aria-pressed="${i===0}">${i+1}</button>`).join('');
- get('.screen-points').innerHTML=screen.points.map((p,i)=>`<button type="button" data-point="${i}" aria-pressed="${i===0}"><span>${i+1}</span>${p.title}</button>`).join('');
+ if(get('.screen-points'))get('.screen-points').innerHTML=screen.points.map((p,i)=>`<button type="button" data-point="${i}" aria-pressed="${i===0}"><span>${i+1}</span>${p.title}</button>`).join('');
  function showPoint(i,move=true){
   container.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.point)===i)));
   get('.point-detail').textContent=screen.points[i].text;
   if(move){const scale=img.clientWidth/screen.sourceWidth;const y=screen.points[i].y/100*screen.sourceHeight;viewport.scrollTo({top:Math.max(0,y*scale-viewport.clientHeight*.38),left:Math.max(0,screen.points[i].x/100*img.clientWidth-viewport.clientWidth/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
  }
  container.querySelectorAll('[data-point]').forEach(button=>button.addEventListener('click',()=>showPoint(Number(button.dataset.point))));
- showPoint(0,false);
+ if(screen.points.length)showPoint(0,false);
  get('.zoom-button').onclick=()=>openScreen(screen,viewport.scrollTop/(img.clientWidth/screen.sourceWidth));
 }
 Object.keys(screenTours).forEach(key=>renderTour(key));
-function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));$$('.editor-examples details').forEach((detail,i)=>detail.open=i===0);}
+function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));}
 $('#reset-demo').addEventListener('click',()=>{reset();$('#first').scrollIntoView({behavior:'smooth'});toast('Просмотр начат заново. Выберите экран или пояснение.');});
 const scenes=$$('.scene');let current=0;let scheduled=false;
 function updateDeck(){
