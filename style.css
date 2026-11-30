@@ -81,3 +81,8 @@
 .screen-story h3,.takeaways h3,.transition-choices h3{font-size:22px;line-height:1.25}
 @media(max-width:780px){.hero h1{font-size:38px}.section-heading h2{font-size:30px}}
 @media(max-width:560px){.hero h1{font-size:clamp(34px,10vw,40px)}.section-heading h2{font-size:28px}.screen-story h3,.takeaways h3,.transition-choices h3{font-size:21px}}
+
+/* Отдельный пример дополнительного блока из страницы слушателя. */
+.extra-block-tour{max-width:820px;margin-left:0}
+.extra-block-action{margin-top:22px;font-size:13px}
+.extra-block-tour .screen-canvas{min-width:0}
