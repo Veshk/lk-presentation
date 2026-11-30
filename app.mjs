@@ -1,10 +1,10 @@
-import {screenTours} from './screens.mjs?v=20261130-transition';
+import {screenTours} from './screens.mjs?v=20261130-release';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
 function toast(text) { $('#toast').textContent=text; $('#toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').hidden=true,5000); }
 function applyFrame(image, screen) {
- image.src='assets/screens/'+screen.file+'.jpg'; image.alt=screen.alt;
+ image.src='assets/screens/'+screen.file+'.'+(screen.extension||'jpg'); image.alt=screen.alt;
  image.width=screen.sourceWidth; image.height=screen.sourceHeight;
  const frame=image.parentElement;
  frame.classList.toggle('screen-crop',Boolean(screen.cropHeight));
