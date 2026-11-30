@@ -1,9 +1,8 @@
-import {screenTours} from './screens.mjs?v=20261130-spo8';
+import {screenTours} from './screens.mjs?v=20261130-details';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
 function toast(text) { $('#toast').textContent=text; $('#toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').hidden=true,5000); }
-function choose(container, attribute, value) { $$(container+' ['+attribute+']').forEach(button => button.setAttribute('aria-pressed',String(button.getAttribute(attribute)===String(value)))); }
 function applyFrame(image, screen) {
  image.src='assets/screens/'+screen.file+'.jpg'; image.alt=screen.alt;
  image.width=screen.sourceWidth; image.height=screen.sourceHeight;
@@ -30,6 +29,7 @@ function renderTour(key,index=0) {
  selectedScreens[key]=index;
  const get=s=>container.querySelector(s);
  const tabs=get('.screen-tabs');
+ tabs.hidden=screens.length===1;
  tabs.innerHTML=screens.map((item,i)=>`<button type="button" data-screen="${i}" aria-pressed="${i===index}">${item.tab}</button>`).join('');
  tabs.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{renderTour(key,Number(button.dataset.screen));get(`[data-screen="${button.dataset.screen}"]`).focus({preventScroll:true});}));
  const img=get('.screen-image img'), viewport=get('.screen-image');applyFrame(img,screen);
@@ -50,16 +50,8 @@ function renderTour(key,index=0) {
  get('.zoom-button').onclick=()=>openScreen(screen,viewport.scrollTop/(img.clientWidth/screen.sourceWidth));
 }
 Object.keys(screenTours).forEach(key=>renderTour(key));
-const flows={
- program:{steps:[['Заявка на группу','Слушатель регистрируется или использует свой прежний аккаунт.'],['Проверка администратором','Сотрудник проверяет, что слушатель относится к выбранной группе.'],['Открытие доступа','После одобрения появляется учебная страница группы.'],['Обучение','Расписание, записи, материалы и срок доступа своей группы.']],note:'Выбор группы при регистрации не заменяет проверку. На повторное обучение не нужно создавать новый аккаунт. Общий срок и личное продление учитываются отдельно.'},
- free:{steps:[['Запись на курс','Заявка с лендинга относится к конкретному бесплатному курсу.'],['Назначение курса','Подключённая интеграция или сотрудник открывает персональный доступ.'],['Вход в кабинет','Новый слушатель получает аккаунт; для знакомого используется прежний.'],['Уроки и прогресс','Бесплатный курс появляется в своём разделе, с личным сроком.']],note:'Бесплатный курс тоже имеет персональный доступ и срок. Заявка не открывает другие курсы. Автоматическая выдача работает только там, где цепочка приёма заявок подключена и проверена.'},
- paid:{steps:[['Заказ на курс','Человек выбирает курс в записи на лендинге.'],['Проверка оплаты','Основание для оплаченного доступа — подтверждённый платёж.'],['Персональный доступ','Курс назначается нужному человеку, со своим сроком.'],['Курс в записи','В кабинете слушателя используется именно эта подпись.']],note:'Созданный заказ сам по себе не означает оплату. В админке такие курсы называются «Платные курсы», у слушателя — «Курсы в записи». Интеграцию заказа, оплаты и доступа проверяют перед запуском.'}
-};
-function renderAccess(value){choose('#access-choices','data-access',value);$('#access-flow').innerHTML=flows[value].steps.map(([title,text],i)=>`<div class="flow-step"><span>0${i+1}</span><h3>${title}</h3><p>${text}</p></div>`).join('');$('#access-note').textContent=flows[value].note;}
-$('#access-choices').addEventListener('click',e=>{const b=e.target.closest('[data-access]');if(b)renderAccess(b.dataset.access);});
-function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));renderAccess('program');}
+function reset(){Object.keys(screenTours).forEach(key=>renderTour(key));$$('.editor-examples details').forEach((detail,i)=>detail.open=i===0);}
 $('#reset-demo').addEventListener('click',()=>{reset();$('#first').scrollIntoView({behavior:'smooth'});toast('Просмотр начат заново. Выберите экран или пояснение.');});
-renderAccess('program');
 const scenes=$$('.scene');let current=0;let scheduled=false;
 function updateDeck(){
  const point=Math.min(innerHeight*.38,300);let best=0;
