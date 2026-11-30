@@ -1,23 +1,25 @@
-import {screenTours} from './screens.mjs';
+import {screenTours} from './screens.mjs?v=20261130-full';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let toastTimer;
 function toast(text) { $('#toast').textContent=text; $('#toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').hidden=true,5000); }
 function choose(container, attribute, value) { $$(container+' ['+attribute+']').forEach(button => button.setAttribute('aria-pressed',String(button.getAttribute(attribute)===String(value)))); }
 function applyFrame(image, screen) {
- const crop=screen.crop;
- image.src='assets/screens/'+screen.file+'.jpg';image.alt=screen.alt;
- image.width=screen.sourceWidth;image.height=screen.sourceHeight;
- image.parentElement.style.aspectRatio=crop.width+'/'+crop.height;
- Object.assign(image.style,{width:(screen.sourceWidth/crop.width*100)+'%',height:'auto',left:(-crop.x/crop.width*100)+'%',top:(-crop.y/crop.height*100)+'%'});
+ image.src='assets/screens/'+screen.file+'.jpg'; image.alt=screen.alt;
+ image.width=screen.sourceWidth; image.height=screen.sourceHeight;
 }
-applyFrame($('.hero-image img'),screenTours.group[0]);
+applyFrame($('.hero-image img'),screenTours.first[0]);
 const dialog=$('#screen-dialog');
-function openScreen(screen) {
+function scrollToSource(viewport, image, screen, y, behavior='instant') {
+ const top=y*image.clientWidth/screen.sourceWidth;
+ viewport.scrollTo({top,left:0,behavior});
+}
+function openScreen(screen, sourceY=screen.start) {
  $('#zoom-title').textContent=screen.title;
  $('#zoom-note').textContent=screen.caption;
- applyFrame($('#zoom-image'),screen);
+ const image=$('#zoom-image'); applyFrame(image,screen);
  dialog.showModal(); document.body.classList.add('zoom-open');
+ scrollToSource($('.zoom-scroll'),image,screen,sourceY);
 }
 $('#zoom-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>document.body.classList.remove('zoom-open'));
@@ -30,17 +32,22 @@ function renderTour(key,index=0) {
  const tabs=get('.screen-tabs');
  tabs.innerHTML=screens.map((item,i)=>`<button type="button" data-screen="${i}" aria-pressed="${i===index}">${item.tab}</button>`).join('');
  tabs.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{renderTour(key,Number(button.dataset.screen));get(`[data-screen="${button.dataset.screen}"]`).focus({preventScroll:true});}));
- const img=get('.screen-image img');applyFrame(img,screen);
+ const img=get('.screen-image img'), viewport=get('.screen-image');applyFrame(img,screen);
+ scrollToSource(viewport,img,screen,screen.start);
  get('.screen-caption').textContent=screen.caption;
  get('.screen-context').textContent=screen.context;
  get('.screen-title-text').textContent=screen.title;
  get('.screen-description').textContent=screen.description;
  get('.screen-pins').innerHTML=screen.points.map((p,i)=>`<button type="button" class="screen-pin" data-point="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="Пояснение ${i+1}: ${p.title}" aria-pressed="${i===0}">${i+1}</button>`).join('');
  get('.screen-points').innerHTML=screen.points.map((p,i)=>`<button type="button" data-point="${i}" aria-pressed="${i===0}"><span>${i+1}</span>${p.title}</button>`).join('');
- function showPoint(i){container.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.point)===i)));get('.point-detail').textContent=screen.points[i].text;}
+ function showPoint(i,move=true){
+  container.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.point)===i)));
+  get('.point-detail').textContent=screen.points[i].text;
+  if(move){const scale=img.clientWidth/screen.sourceWidth;const y=screen.points[i].y/100*screen.sourceHeight;viewport.scrollTo({top:Math.max(0,y*scale-viewport.clientHeight*.38),left:Math.max(0,screen.points[i].x/100*img.clientWidth-viewport.clientWidth/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+ }
  container.querySelectorAll('[data-point]').forEach(button=>button.addEventListener('click',()=>showPoint(Number(button.dataset.point))));
- showPoint(0);
- get('.zoom-button').onclick=()=>openScreen(screen);
+ showPoint(0,false);
+ get('.zoom-button').onclick=()=>openScreen(screen,viewport.scrollTop/(img.clientWidth/screen.sourceWidth));
 }
 Object.keys(screenTours).forEach(key=>renderTour(key));
 const flows={
