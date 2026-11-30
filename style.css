@@ -63,3 +63,14 @@
 .screen-still .screen-canvas{min-width:0}
 .screen-crop{position:relative;overflow:hidden}
 .screen-crop>img{position:absolute;top:0;left:0;width:100%;height:auto}
+
+/* Переход между старым и новым кабинетами. */
+.transition-choices{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:32px}
+.transition-choices>div{border-top:1px solid var(--line);padding-top:20px}
+.transition-choices h3{font-size:25px;line-height:1.25;margin-bottom:12px}
+.transition-choices p{font-size:13px;color:var(--muted);line-height:1.7;max-width:550px}
+.transition-footer{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:25px}
+.transition-footer p{font-size:12px;color:var(--muted);max-width:610px}
+.transition-footer a{font-size:12px;flex-shrink:0}
+@media(max-width:780px){.transition-footer{display:block}.transition-footer a{display:inline-block;margin-top:18px}}
+@media(max-width:560px){.transition-choices{grid-template-columns:1fr;gap:23px}.transition-choices h3{font-size:24px}}
